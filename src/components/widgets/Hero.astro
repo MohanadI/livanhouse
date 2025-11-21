@@ -1,7 +1,8 @@
 ---
 import Image from '~/components/common/Image.astro';
 import Button from '~/components/ui/Button.astro';
-
+import ImageDark from '~/assets/images/Pi7_coffee1.png';
+import SideDarkImage from '~/assets/images/Pi7_slider_img_text.png';
 import type { Hero as Props } from '~/types';
 
 const {
@@ -12,22 +13,45 @@ const {
   content = await Astro.slots.render('content'),
   actions = await Astro.slots.render('actions'),
   image = await Astro.slots.render('image'),
+  sideImage,
 
   id,
   bg = await Astro.slots.render('bg'),
 } = Astro.props;
 ---
 
-<section class="relative md:-mt-[76px] not-prose" {...id ? { id } : {}}>
-  <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
-    <slot name="bg">
-      {bg ? <Fragment set:html={bg} /> : null}
-    </slot>
-  </div>
+<section
+  class="hero-section relative md:-mt-[76px] not-prose bg-cover bg-center dark:bg-dark"
+  {...id ? { id } : {}}
+  style={bg ? `background-image: url(${bg});` : ''}
+>
+  <style>
+    :global(.dark) .hero-section {
+      background-image: none !important;
+    }
+  </style>
   <div class="relative max-w-7xl mx-auto px-4 sm:px-6">
     <div class="pt-0 md:pt-[76px] pointer-events-none"></div>
-    <div class="py-12 md:py-20">
-      <div class="text-center pb-10 md:pb-16 max-w-5xl mx-auto">
+    <div class="py-12 md:py-20 relative">
+      {
+        sideImage && typeof sideImage === 'object' && 'src' in sideImage && (
+          <div class="absolute left-0 top-1/2 -translate-y-1/2 hidden lg:block intersect-once intersect-quarter motion-safe:md:opacity-0 motion-safe:md:intersect:animate-fade">
+            {typeof sideImage === 'string' ? (
+              <Fragment set:html={sideImage} />
+            ) : (
+              <Image class="w-auto h-auto block dark:hidden" width={200} loading="eager" {...sideImage} />
+                  <Image
+                    class="w-auto h-auto hidden dark:block"
+                    loading="eager"
+                    width={200}
+                    src={SideDarkImage}
+                    alt={(typeof image === 'object' && image && 'alt' in image ? image.alt : 'Hero image') as string}
+                  />
+            )}
+          </div>
+        )
+      }
+      <div class="text-center max-w-5xl mx-auto">
         {
           tagline && (
             <p
@@ -39,7 +63,7 @@ const {
         {
           title && (
             <h1
-              class="text-5xl md:text-6xl font-bold leading-tighter tracking-tighter mb-4 font-heading dark:text-gray-200 intersect-once intersect-quarter motion-safe:md:opacity-0 motion-safe:md:intersect:animate-fade"
+              class="text-5xl md:text-6xl font-bold leading-tighter tracking-tighter mb-4 font-heading dark:text-gray-200 intersect-once intersect-quarter motion-safe:md:opacity-0 motion-safe:md:intersect:animate-fade text-[#c62034]"
               set:html={title}
             />
           )
@@ -76,19 +100,20 @@ const {
       >
         {
           image && (
-            <div class="relative m-auto max-w-5xl">
+            <div class="relative m-auto max-w-lg">
               {typeof image === 'string' ? (
                 <Fragment set:html={image} />
               ) : (
-                <Image
-                  class="mx-auto rounded-md w-full"
-                  widths={[400, 768, 1024, 2040]}
-                  sizes="(max-width: 767px) 400px, (max-width: 1023px) 768px, (max-width: 2039px) 1024px, 2040px"
-                  loading="eager"
-                  width={1024}
-                  height={576}
-                  {...image}
-                />
+                <>
+                  <Image class="mx-auto rounded-md w-full block dark:hidden" loading="eager" width={800} {...image} />
+                  <Image
+                    class="mx-auto rounded-md w-full hidden dark:block"
+                    loading="eager"
+                    width={800}
+                    src={ImageDark}
+                    alt={(typeof image === 'object' && image && 'alt' in image ? image.alt : 'Hero image') as string}
+                  />
+                </>
               )}
             </div>
           )

@@ -89,8 +89,12 @@ export interface MetaDataTwitter {
 }
 
 export interface Image {
-  src: string;
+  src: string | ImageMetadata;
   alt?: string;
+  width?: number;
+  height?: number;
+  loading?: 'lazy' | 'eager';
+  class?: string;
 }
 
 export interface Video {
@@ -217,6 +221,7 @@ export interface Hero extends Omit<Headline, 'classes'>, Omit<Widget, 'isDark' |
   content?: string;
   actions?: string | CallToAction[];
   image?: string | unknown;
+  sideImage?: string | Image;
 }
 
 export interface Team extends Omit<Headline, 'classes'>, Widget {
